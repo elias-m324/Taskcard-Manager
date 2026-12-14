@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskCard Sammlung</title>
+
+<style>
+:root{
+    --accent:#2563eb;
+    --bg:#f5f7fb;
+    --card:#ffffff;
+    --shadow:0 4px 16px rgba(0,0,0,0.08);
+}
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body{
+    font-family:Segoe UI,Arial,sans-serif;
+    background:var(--bg);
+    padding:20px;
+    color:#222;
+}
+
+h1{
+    margin-bottom:20px;
+}
+
+.topbar{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+
+button{
+    border:none;
+    border-radius:10px;
+    padding:10px 16px;
+    background:var(--accent);
+    color:white;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+button:hover{
+    transform:translateY(-1px);
+}
+
+.admin{
+    display:none;
+    background:white;
+    border-radius:16px;
+    padding:20px;
+    margin-bottom:25px;
+    box-shadow:var(--shadow);
+}
+
+.admin h2{
+    margin-bottom:15px;
+}
+
+.admin label{
+    display:block;
+    margin-top:12px;
+    margin-bottom:5px;
+    font-weight:600;
+}
+
+.admin input,
+.admin select{
+    width:100%;
+    padding:10px;
+    border:1px solid #d0d7e2;
+    border-radius:10px;
+}
+
+.colors{
+    display:flex;
+    gap:10px;
+    margin-top:10px;
+    margin-bottom:15px;
+    flex-wrap:wrap;
+}
+
+.color{
+    width:35px;
+    height:35px;
+    border-radius:50%;
+    cursor:pointer;
+    border:2px solid #333;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+}
+
+.card{
+    position:relative;
+    border-radius:16px;
+    overflow:hidden;
+    box-shadow:var(--shadow);
+    transition:0.2s;
+    cursor:pointer;
+}
+
+.card:hover{
+    transform:translateY(-2px);
+}
+
+.card-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:14px;
+}
+
+.card-title{
+    font-size:1.1rem;
+    font-weight:700;
+}
+
+.card-subject{
+    margin-top:4px;
+    font-size:0.9rem;
+    opacity:0.7;
+}
+
+.eye{
+    cursor:pointer;
+    font-size:1.2rem;
+    user-select:none;
+}
+
+.preview{
+    width:100%;
+    height:180px;
+    border:none;
+    background:white;
+}
+
+.hidden-card{
+    opacity:0.45;
+}
+
+.bottom-section{
+    margin-top:45px;
+    border-top:3px solid #d0d7e2;
+    padding-top:25px;
+}
+
+.manage-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:10px;
+    border-bottom:1px solid #eee;
+}
+
+.delete-btn{
+    background:#dc2626;
+    padding:6px 12px;
+}
+
+.delete-btn:hover{
+    background:#b91c1c;
+}
+
+.notice{
+    margin-bottom:20px;
+    color:#666;
+}
+
+@media(max-width:800px){
+    .grid{
+        grid-template-columns:1fr;
+    }
+}
+</style>
+</head>
+<body>
+
+<h1>📚 TaskCard Sammlung</h1>
+
+<div class="topbar">
+    <button onclick="sortCards('date')">Datum</button>
+    <button onclick="sortCards('name')">Name</button>
+    <button onclick="sortCards('subject')">Fach</button>
+    <button onclick="toggleAdmin()">⚙ Einstellungen</button>
+</div>
+
+<div id="admin" class="admin">
+
+    <h2>Neue TaskCard</h2>
+
+    <label>Name</label>
+    <input id="name" placeholder="z.B. Quadratische Funktionen">
+
+    <label>Link</label>
+    <input id="link" placeholder="https://...">
+
+    <label>Fach</label>
+    <select id="subject">
+        <option>Mathe</option>
+        <option>Deutsch</option>
+        <option>Englisch</option>
+        <option>Pädagogik</option>
+        <option>Religion</option>
+        <option>Musik</option>
+        <option>Sport</option>
+        <option>Informatik</option>
+        <option>Biologie</option>
+        <option>Sowi</option>
+        <option>Physik</option>
+        <option>Chemie</option>
+        <option>Philosophie</option>
+        <option>Erdkunde</option>
+        <option>Kunst</option>
+        <option>Spanisch</option>
+        <option>Latein/Französisch</option>
+        <option>Sonstiges 1</option>
+        <option>Sonstiges 2</option>
+        <option>Sonstiges 3</option>
+    </select>
+
+    <label>Farbe</label>
+
+    <div class="colors">
+        <div class="color" onclick="setColor('#dbeafe')" style="background:#dbeafe"></div>
+        <div class="color" onclick="setColor('#dcfce7')" style="background:#dcfce7"></div>
+        <div class="color" onclick="setColor('#fee2e2')" style="background:#fee2e2"></div>
+        <div class="color" onclick="setColor('#fef3c7')" style="background:#fef3c7"></div>
+        <div class="color" onclick="setColor('#e9d5ff')" style="background:#e9d5ff"></div>
+        <div class="color" onclick="setColor('#fed7aa')" style="background:#fed7aa"></div>
+    </div>
+
+    <button onclick="addCard()">TaskCard speichern</button>
+
+    <h2 style="margin-top:30px;">TaskCards verwalten</h2>
+
+    <div id="manageList"></div>
+
+</div>
+
+<div id="activeCards" class="grid"></div>
+
+<div class="bottom-section">
+    <h2>Ausgeblendete TaskCards</h2>
+    <p class="notice">
+        Diese Karten wurden ausgeblendet und erscheinen deshalb unten.
+    </p>
+    <div id="hiddenCards" class="grid"></div>
+</div>
+
+<script>
+
+let cards = JSON.parse(localStorage.getItem("taskcards")) || [];
+let selectedColor = "#dbeafe";
+
+function saveCards(){
+    localStorage.setItem("taskcards", JSON.stringify(cards));
+}
+
+function setColor(color){
+    selectedColor = color;
+}
+
+function toggleAdmin(){
+    const admin = document.getElementById("admin");
+
+    if(admin.style.display === "block"){
+        admin.style.display = "none";
+    }else{
+        admin.style.display = "block";
+    }
+
+    renderManagement();
+}
+
+function addCard(){
+
+    const name = document.getElementById("name").value.trim();
+    const link = document.getElementById("link").value.trim();
+    const subject = document.getElementById("subject").value;
+
+    if(name === "" || link === ""){
+        alert("Bitte Name und Link eintragen.");
+        return;
+    }
+
+    cards.push({
+        name,
+        link,
+        subject,
+        color:selectedColor,
+        hidden:false,
+        created:Date.now()
+    });
+
+    saveCards();
+    renderCards();
+    renderManagement();
+
+    document.getElementById("name").value = "";
+    document.getElementById("link").value = "";
+}
+
+function deleteCard(index){
+
+    if(confirm("TaskCard wirklich löschen?")){
+
+        cards.splice(index,1);
+
+        saveCards();
+        renderCards();
+        renderManagement();
+    }
+}
+
+function toggleHidden(index){
+
+    cards[index].hidden = !cards[index].hidden;
+
+    saveCards();
+    renderCards();
+}
+
+function sortCards(type){
+
+    if(type === "name"){
+        cards.sort((a,b)=>a.name.localeCompare(b.name));
+    }
+
+    if(type === "subject"){
+        cards.sort((a,b)=>a.subject.localeCompare(b.subject));
+    }
+
+    if(type === "date"){
+        cards.sort((a,b)=>a.created - b.created);
+    }
+
+    saveCards();
+    renderCards();
+}
+
+function renderManagement(){
+
+    const manageList = document.getElementById("manageList");
+
+    manageList.innerHTML = "";
+
+    cards.forEach((card,index)=>{
+
+        const item = document.createElement("div");
+        item.className = "manage-item";
+
+        item.innerHTML = `
+            <div>
+                <strong>${card.name}</strong><br>
+                <small>${card.subject}</small>
+            </div>
+
+            <button class="delete-btn"
+                onclick="deleteCard(${index})">
+                Löschen
+            </button>
+        `;
+
+        manageList.appendChild(item);
+    });
+}
+
+function createCard(card,index){
+
+    const div = document.createElement("div");
+
+    div.className = "card";
+    div.style.background = card.color;
+
+    div.innerHTML = `
+
+        <div class="card-header">
+
+            <div>
+                <div class="card-title">
+                    ${card.name}
+                </div>
+
+                <div class="card-subject">
+                    ${card.subject}
+                </div>
+            </div>
+
+            <div class="eye"
+                 onclick="event.stopPropagation();toggleHidden(${index});">
+
+                 ${card.hidden ? "🙈" : "👁️"}
+
+            </div>
+
+        </div>
+
+        <iframe
+            class="preview"
+            src="${card.link}"
+            loading="lazy">
+        </iframe>
+
+    `;
+
+    div.onclick = () => {
+        window.open(card.link,"_blank");
+    };
+
+    return div;
+}
+
+function renderCards(){
+
+    const active = document.getElementById("activeCards");
+    const hidden = document.getElementById("hiddenCards");
+
+    active.innerHTML = "";
+    hidden.innerHTML = "";
+
+    cards.forEach((card,index)=>{
+
+        if(!card.link) return;
+
+        const cardElement = createCard(card,index);
+
+        if(card.hidden){
+            cardElement.classList.add("hidden-card");
+            hidden.appendChild(cardElement);
+        }else{
+            active.appendChild(cardElement);
+        }
+
+    });
+
+}
+
+renderCards();
+
+</script>
+
+</body>
+</html>
